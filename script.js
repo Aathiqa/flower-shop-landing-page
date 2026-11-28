@@ -181,7 +181,7 @@ const renderSavedCart = () => {
       } else if (event.target.id === "increment") {
         quantity++;
         if (decrementButton) {
-          decrementButton.style.color = "#333";
+          decrementButton.style.color = "#fbfbfb";
         }
       }
 
@@ -201,26 +201,25 @@ const renderSavedCart = () => {
 const addToCart = productBox => {
   if (!productBox || !cartContent) return;
 
-  // alert message if contetn already in cart
   const productImgSrc = productBox.querySelector("img").src;
-  const productTitle = productBox.querySelector(".product-name").textContent;
+  const productTitle = productBox.querySelector(".product-name").textContent.trim();
   const productPrice = productBox.querySelector(".product-price").textContent;
-
-  // const cartItems = cartContent.querySelectorAll(".product-title");
-  // for (let item of cartItems) {
-  //   if (item.textContent === productTitle) {
-  //     alert("This item is already in the cart.");
-  //     return;
-  //   }
-  // }
 
   function showToast(message) {
     const toast = document.getElementById("toast");
+    if (!toast) return;
+
     toast.textContent = message;
     toast.classList.add("show");
     setTimeout(() => toast.classList.remove("show"), 2500);
   }
-  showToast("This item is already in the cart.");
+
+  const alreadyInCart = [...cartContent.querySelectorAll(".product-title")]
+    .some(item => item.textContent.trim().toLowerCase() === productTitle.toLowerCase());
+    if (alreadyInCart) {
+      showToast("This item is already in the cart.");
+      return;
+    }
 
   // html for each cart-box in cart
   const cartBox = document.createElement("div");
@@ -322,21 +321,25 @@ if (buyNowBtn && cartContent) {
   buyNowBtn.addEventListener("click", () => {
     const cartBoxes = cartContent.querySelectorAll(".cart-box");
     if (cartBoxes.length === 0) {
-      alert("Your cart is empty. Please add items to your cart before buying.");
+      showToast("Your cart is empty. Please add items to your cart before buying.");
       return;
     }
 
     const orderMessage = buildWhatsAppOrderMessage();
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderMessage)}`;
 
-    window.open(whatsappUrl, "_blank");
+    // show the message first, then open WhatsApp after a short delay
+    showToast("Your order details are being sent to WhatsApp. Please confirm the order there.", 3000);
 
-    cartBoxes.forEach(cartBox => cartBox.remove());
-    cartItemCount = 0;
-    updateCartTotal();
-    syncCartCount();
-    localStorage.removeItem(STORAGE_KEY);
-    alert("Your order details have been sent to WhatsApp. Please confirm the order there.");
+    setTimeout(() => {
+      window.open(whatsappUrl, "_blank");
+
+      cartBoxes.forEach(cartBox => cartBox.remove());
+      cartItemCount = 0;
+      updateCartTotal();
+      syncCartCount();
+      localStorage.removeItem(STORAGE_KEY);
+    }, 1000);
   });
 }
 

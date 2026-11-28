@@ -213,7 +213,7 @@ const renderSavedCart = () => {
 const addToCart = productBox => {
   if (!productBox || !cartContent) return;
 
-  // alert message if contetn already in cart
+  // alert message if content already in cart
   const productImgSrc = productBox.querySelector("img").src;
   const productTitle = productBox.querySelector(".product-name").textContent;
   const productPrice = productBox.querySelector(".product-price").textContent;
@@ -249,7 +249,7 @@ const addToCart = productBox => {
 
   cartContent.appendChild(cartBox);
 
-  // to set the default color of the decement button
+  // to set the default color of the decrement button
   const decrementButton = cartBox.querySelector("#decrement");
   if (decrementButton) {
     decrementButton.style.color = "#999";
@@ -262,7 +262,7 @@ const addToCart = productBox => {
     saveCartToStorage();
   });
 
-  // color changes of decrment and increment button
+  // color changes of decrement and increment button
   cartBox.querySelector(".product-quantity").addEventListener("click", event => {
     const number = cartBox.querySelector(".actual-amount");
     const decrementButton = cartBox.querySelector("#decrement");
@@ -291,7 +291,7 @@ const addToCart = productBox => {
   saveCartToStorage();
 };
 
-// to add the respectve product (of the 'Add to Cart' button clicked) into the cart
+// to add the respective product (of the 'Add to Cart' button clicked) into the cart
 if (addCartButtons.length) {
   addCartButtons.forEach(button => {
     button.addEventListener("click", event => {
