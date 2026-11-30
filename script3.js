@@ -335,18 +335,20 @@ if (buyNowBtn && cartContent) {
     const orderMessage = buildWhatsAppOrderMessage();
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderMessage)}`;
 
-    // show the message first, then open WhatsApp after a short delay
+    const whatsappWindow = window.open(whatsappUrl, "_blank");
+    if (!whatsappWindow) {
+      showToast("WhatsApp could not be opened. Please allow pop-ups and try again.");
+      return;
+    }
+
+    whatsappWindow.opener = null;
     showToast("Your order details are being sent to WhatsApp. Please confirm the order there.", 3000);
 
-    setTimeout(() => {
-      window.open(whatsappUrl, "_blank");
-
-      cartBoxes.forEach(cartBox => cartBox.remove());
-      cartItemCount = 0;
-      updateCartTotal();
-      syncCartCount();
-      localStorage.removeItem(STORAGE_KEY);
-    }, 1000);
+    cartBoxes.forEach(cartBox => cartBox.remove());
+    cartItemCount = 0;
+    updateCartTotal();
+    syncCartCount();
+    localStorage.removeItem(STORAGE_KEY);
   });
 }
 
