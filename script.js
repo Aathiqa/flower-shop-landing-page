@@ -1,6 +1,6 @@
-// THE JAVASCRIPT IN THIS PAGE IS AI-GENERATED
+// THIS FILE WAS WRITTEN WITH AI ASSISTANCE (CLAUDE) AND REVIEWD BY AATHIQA NASSIM
 
-// 'flowerShopCart' is the key that is to store the saved cart
+// 'flowerShopCart' is the key that stores the saved cart
 const STORAGE_KEY = "flowerShopCart";
 const WHATSAPP_NUMBER = "94757679664";
 
@@ -18,19 +18,6 @@ const cartIcon = document.querySelector("#cart_icon");
 const cart = document.querySelector(".cart");
 const cartClose = document.querySelector("#cart_close");
 
-// if (cartIcon && cart) {
-//   cartIcon.addEventListener("click", () => {
-//     if (hamMenu && hamMenu.classList.contains("active")) {
-//       hamMenu.classList.remove("active");
-//     }
-
-//     if (offScreenMenu && offScreenMenu.classList.contains("active")) {
-//       offScreenMenu.classList.remove("active");
-//     }
-
-//     cart.classList.add("active");
-//   });
-// }
 
 if (cartIcon && cart) {
   cartIcon.addEventListener("click", () => cart.classList.add("active"));
@@ -44,15 +31,21 @@ const addCartButtons = document.querySelectorAll(".buy-btn");
 const cartContent = document.querySelector(".cart-content");
 let cartItemCount = 0;
 
+// shows a temporary message at the top of the page
+let toastTimer;
+function showToast(message, duration = 2500) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
+}
+
 // reads the cart
 const getStoredCart = () => {
   try {
-		// getItem reads
-		// what is 'STORAGE_KEY' here?
     const savedCart = localStorage.getItem(STORAGE_KEY);
-    // saved cart in JSON is converted into js
-		// JSON.parse converts a JSON string into a JavaScript
-		// localStorage only stores strings not js
     return savedCart ? JSON.parse(savedCart) : [];
   } catch (error) {
     console.warn("Unable to read cart from localStorage:", error);
@@ -63,32 +56,23 @@ const getStoredCart = () => {
 const saveCartToStorage = () => {
   if (!cartContent) return;
 
-  // spread operator unpacks element
-  // iterates over each (unpacked) element
   const items = [...cartContent.querySelectorAll(".cart-box")].map(cartBox => ({
     title: cartBox.querySelector(".product-title").textContent,
     price: cartBox.querySelector(".price").textContent,
     image: cartBox.querySelector("img").src,
-		// 'Number' is built-in JavaScript constructor function that converts a value to a numeric type
     quantity: Number(cartBox.querySelector(".actual-amount").textContent),
   }));
 
-	// error handling typically done when localStorage is used
-	//--> what are the other kinds of error handling methods?
   try {
-		// 'setItem' used for writing
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   } catch (error) {
     console.warn("Unable to save cart to localStorage:", error);
   }
 };
 
-// calculates the total number of products in the cart by reading the quantity from every '.cart-box'
-// reads the quantity from the current cart item and adds it to the total (?)
 const syncCartCount = () => {
   const cartItemCountBadge = document.querySelector(".cart-item-count");
-	// ternary (also an error handling technique)
-	// '||' for 'or'
+
   if (!cartItemCountBadge || !cartContent) return;
 
   let totalItems = 0;
@@ -104,7 +88,6 @@ const syncCartCount = () => {
     cartItemCountBadge.textContent = cartItemCount;
   } else {
     cartItemCountBadge.style.visibility = "hidden";
-    // this line doesn't seen necessary
     cartItemCountBadge.textContent = "";
   }
 };
@@ -122,12 +105,11 @@ const updateCartTotal = () => {
     const quantityElement = cartBox.querySelector(".actual-amount");
     const priceElement = cartBox.querySelector(".price");
     const price = Number(priceElement.textContent.replace("$", ""));
+
     const quantity = Number(quantityElement.textContent);
     total += price * quantity;
   });
 
-  // actual total price (of all products)
-  // 'toFixed(2)' makes sure the number is shown with exactly 2 digits after the decimal point
   totalPrice.textContent = `$${total.toFixed(2)}`;
 };
 
@@ -136,7 +118,6 @@ const renderSavedCart = () => {
 
   const savedCart = getStoredCart();
 
-  // 'item' refers to one cart entry at a time
   savedCart.forEach(item => {
     const cartBox = document.createElement("div");
     cartBox.classList.add("cart-box");
@@ -181,7 +162,7 @@ const renderSavedCart = () => {
       } else if (event.target.id === "increment") {
         quantity++;
         if (decrementButton) {
-          decrementButton.style.color = "#fbfbfb";
+          decrementButton.style.color = "#333";
         }
       }
 
@@ -201,25 +182,19 @@ const renderSavedCart = () => {
 const addToCart = productBox => {
   if (!productBox || !cartContent) return;
 
+  // alert message if content already in cart
   const productImgSrc = productBox.querySelector("img").src;
-  const productTitle = productBox.querySelector(".product-name").textContent.trim();
+  const productTitle = productBox.querySelector(".product-name").textContent;
   const productPrice = productBox.querySelector(".product-price").textContent;
 
-  function showToast(message) {
-    const toast = document.getElementById("toast");
-    if (!toast) return;
-
-    toast.textContent = message;
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2500);
-  }
-
-  const alreadyInCart = [...cartContent.querySelectorAll(".product-title")]
-    .some(item => item.textContent.trim().toLowerCase() === productTitle.toLowerCase());
-    if (alreadyInCart) {
+  // stop if this item is already in the cart
+  const cartItems = cartContent.querySelectorAll(".product-title");
+  for (let item of cartItems) {
+    if (item.textContent.trim() === productTitle.trim()) {
       showToast("This item is already in the cart.");
       return;
     }
+  }
 
   // html for each cart-box in cart
   const cartBox = document.createElement("div");
@@ -242,7 +217,7 @@ const addToCart = productBox => {
 
   cartContent.appendChild(cartBox);
 
-  // to set the default color of the decement button
+  // to set the default color of the decrement button
   const decrementButton = cartBox.querySelector("#decrement");
   if (decrementButton) {
     decrementButton.style.color = "#999";
@@ -255,7 +230,7 @@ const addToCart = productBox => {
     saveCartToStorage();
   });
 
-  // color changes of decrment and increment button
+  // color changes of decrement and increment button
   cartBox.querySelector(".product-quantity").addEventListener("click", event => {
     const number = cartBox.querySelector(".actual-amount");
     const decrementButton = cartBox.querySelector("#decrement");
@@ -284,7 +259,7 @@ const addToCart = productBox => {
   saveCartToStorage();
 };
 
-// to add the respectve product (of the 'Add to Cart' button clicked) into the cart
+// to add the respective product (of the 'Add to Cart' button clicked) into the cart
 if (addCartButtons.length) {
   addCartButtons.forEach(button => {
     button.addEventListener("click", event => {
